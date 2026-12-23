@@ -39,15 +39,17 @@ async function ask<T>(instructions: string, input: string, webSearch: boolean): 
 
 const RULES = `Never invent facts, numbers, quotes or sources. Every factual claim must be supported by a source you actually found with web search, and sources must be real URLs you visited. If evidence is thin, say so or drop the claim. No medical, financial or legal advice framed as instruction. Respond with a single JSON object and nothing else.`;
 
-export function pickTopic(channel: Channel, recentTitles: string[], performance: string): Promise<Topic> {
+export function pickTopic(channel: Channel, territory: string, recentTitles: string[], performance: string): Promise<Topic> {
   return ask<Topic>(
-    `You choose the next video for a faceless YouTube channel. ${RULES}`,
+    `You choose the next video for ${channel.name}, a faceless YouTube channel. ${RULES}`,
     `Channel: ${JSON.stringify(channel)}
 Today: ${new Date().toISOString().slice(0, 10)}
+Territory for this video: ${territory}. You may cross-pollinate it with one other territory if that sharpens the idea.
 Already covered (do not repeat or near-duplicate): ${JSON.stringify(recentTitles)}
 How past videos performed: ${performance || "no data yet"}
 
-Search the web for what this audience is searching for and talking about right now (last 2-4 weeks). Pick ONE topic with real demand, a specific angle competitors miss, and enough solid sources for a ${channel.target_words}-word video.
+Search the web for a concrete, current and checkable thing in this territory (a study, a law, a product launch, a court case, a statistic, a documented event from the last few weeks) that exposes something people sense but have not named. Pick ONE topic with a thesis a viewer would want to argue about, and enough solid sources to carry a ${channel.target_words}-word video.
+Prefer primary sources, studies and reputable reporting. Do not rely on forum threads for factual claims.
 Return {"topic": string, "angle": string, "why_now": string, "sources": [{"title": string, "url": string}]} with 3-8 sources.`,
     true,
   );
@@ -55,19 +57,21 @@ Return {"topic": string, "angle": string, "why_now": string, "sources": [{"title
 
 export function writeScript(channel: Channel, topic: Topic, feedback?: string[]): Promise<Script> {
   return ask<Script>(
-    `You write narration scripts for a faceless YouTube channel. ${RULES}`,
+    `You write narration scripts for ${channel.name}, a faceless YouTube channel. ${RULES}`,
     `Channel: ${JSON.stringify(channel)}
 Topic: ${JSON.stringify(topic)}
 ${feedback?.length ? `A reviewer rejected the previous draft. Fix every issue: ${JSON.stringify(feedback)}` : ""}
 
-Research the topic with web search, then write a ${channel.target_words}-word voiceover split into exactly ${channel.scenes} scenes.
-- Scene 1 is a hook that states the payoff in the first 2 sentences. The last scene recaps and asks one specific comment question.
-- Spoken English, short sentences, no stage directions, no URLs or markdown read aloud.
-- image_prompt: a 16:9 editorial illustration of that scene. No text, logos, real people's faces or brand marks in the image.
-- title: under 70 characters, specific, honest to the content.
-- description: 2 short paragraphs (no links; sources are appended separately).
+Research the topic with web search, then write a ${channel.target_words}-word voiceover split into exactly ${channel.scenes} scenes, in the channel voice and obeying every rule in "rules".
+- Scene 1 is the hook: one or two short sentences that land the thesis hard, like "Everyone followed the process. Nobody decided."
+- Then build the argument in two or three turns, each exposing something the viewer assumed. Include one concrete section on what to do about it, specific and not generic advice.
+- End on one sharp closing line. You may close with a single pointed question to the viewer.
+- Spoken English, short sentences, rhythm, no stage directions, no URLs or markdown read aloud.
+- image_prompt: one scene image in the channel's visual_style, symbolic rather than literal, with no text, logos, real people's faces or brand marks.
+- title: under 70 characters, specific, a claim and not a topic label, honest to the content.
+- description: 2 short paragraphs in the channel voice (no links; sources are appended separately).
 - tags: 8-15 lowercase search phrases.
-- thumbnail_prompt: one bold, simple, high-contrast image with a single focal subject and no text.
+- thumbnail_prompt: one stark symbolic image in the visual_style, with a single focal subject and no text.
 Return {"title","description","tags","thumbnail_prompt","scenes":[{"narration","image_prompt"}],"sources":[{"title","url"}]}.`,
     true,
   );
@@ -75,20 +79,20 @@ Return {"title","description","tags","thumbnail_prompt","scenes":[{"narration","
 
 export function reviewScript(channel: Channel, script: Script): Promise<Review> {
   return ask<Review>(
-    `You are a strict pre-publication reviewer for a YouTube channel. ${RULES}`,
+    `You are a strict pre-publication reviewer for the YouTube channel ${channel.name}. ${RULES}`,
     `Channel: ${JSON.stringify(channel)}
 Script: ${JSON.stringify(script)}
 
-Use web search to spot-check the most important factual claims against the listed sources and other reputable sources. Fail the script if any of these are true: a claim is false or unsupported; a source is not real or does not support what it is cited for; the title or thumbnail idea promises something the script does not deliver; it gives instructions that could cause financial, medical or legal harm; it copies substantial text from a source; it is under 80% or over 125% of ${channel.target_words} words.
+Use web search to spot-check the most important factual claims against the listed sources and other reputable sources. Fail the script if any of these are true: a claim is false or unsupported; a source is not real or does not support what it is cited for; the title or thumbnail idea promises something the script does not deliver; it gives instructions that could cause financial, medical or legal harm; it copies substantial text from a source; it breaks any channel rule (an em or en dash, or the word AI in the title, description or narration); it reads as generic, corporate or self-help content instead of the channel voice; it states speculation as fact; it is under 80% or over 125% of ${channel.target_words} words.
 Return {"pass": boolean, "issues": [specific, actionable problems]}.`,
     true,
   );
 }
 
-export async function generateImage(prompt: string): Promise<Buffer> {
+export async function generateImage(prompt: string, style: string): Promise<Buffer> {
   const r = await client().images.generate({
     model: IMAGE_MODEL(),
-    prompt: `${prompt}\nStyle: cinematic editorial illustration, rich lighting, no text, no logos, no watermarks.`,
+    prompt: `${prompt}\nStyle: ${style} No text, no logos, no watermarks.`,
     size: "1536x1024",
     quality: "medium",
   });

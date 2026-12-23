@@ -2,7 +2,7 @@
 // Runs on GitHub Actions (see .github/workflows/produce.yml); Vercel functions are too short for rendering.
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { loadChannel, type Channel } from "../lib/channel";
+import { loadChannel, territoryFor, type Channel } from "../lib/channel";
 import { bootstrap, closeDb, sql } from "../lib/db";
 import { speak } from "../lib/elevenlabs";
 import { generateImage, pickTopic, reviewScript, writeScript, type Script, type Topic } from "../lib/llm";
@@ -98,7 +98,7 @@ async function main() {
       const recent = useDb
         ? (await sql<{ title: string }>("select coalesce(title, topic) as title from content_jobs where status <> 'failed' order by created_at desc limit 40")).map((r) => r.title)
         : [];
-      topic = await pickTopic(channel, recent, performance);
+      topic = await pickTopic(channel, territoryFor(channel), recent, performance);
       log(`Topic: ${topic.topic}`);
       if (useDb) {
         jobId = (await sql<{ id: string }>(
@@ -114,7 +114,7 @@ async function main() {
     const n = script.scenes.length;
     const images = await mapLimit(script.scenes, 3, async (s, i) => {
       const file = join(OUT, `scene-${i}.png`);
-      if (DRY) await placeholderImage(file, i); else await writeFile(file, await generateImage(s.image_prompt));
+      if (DRY) await placeholderImage(file, i); else await writeFile(file, await generateImage(s.image_prompt, channel.visual_style));
       return file;
     });
     log(`Images: ${n}`);
@@ -134,7 +134,7 @@ async function main() {
     const video = join(OUT, "video.mp4");
     await concatScenes(clips, OUT, video);
     const thumbPng = join(OUT, "thumbnail.png");
-    if (DRY) await placeholderImage(thumbPng, 0); else await writeFile(thumbPng, await generateImage(script.thumbnail_prompt));
+    if (DRY) await placeholderImage(thumbPng, 0); else await writeFile(thumbPng, await generateImage(script.thumbnail_prompt, channel.visual_style));
     const thumb = join(OUT, "thumbnail.jpg");
     await toThumbnail(thumbPng, thumb);
     const description = fullDescription(script);
