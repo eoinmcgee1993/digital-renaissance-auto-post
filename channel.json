@@ -1,9 +1,30 @@
 {
   "name": "Digital Renaissance",
-  "niche": "Practical AI and technology for business: new AI tools, automation, how companies are actually using AI, and what it means for people who run or build businesses",
-  "audience": "Founders, small-business owners, freelancers and ambitious professionals who want to use AI to earn or save money, without hype",
+  "niche": "An underground magazine for people who want to see how the machine, the market, the body and the mind actually work, and how to opt out of the defaults.",
+  "audience": "Curious, sceptical adults who distrust slogans, hustle content and corporate language, and want one idea that changes how they see their own life.",
   "language": "en",
-  "tone": "Clear, confident, evidence-led and slightly contrarian. No hype, no clickbait the video can't back up.",
-  "target_words": 1000,
-  "scenes": 10
+  "voice": "Dark, gritty, aggressive, provocative, intellectually confrontational. Underground magazine, field manual, manifesto. Occasionally abrasive or taboo, never edgy for its own sake. Not LinkedIn content, not generic self-help. Every sentence earns its place. Provocation is welcome, unsupported certainty is not: separate evidence from speculation.",
+  "territories": [
+    "The Machine: automation, algorithms, surveillance, Big Tech, digital dependence",
+    "The Grind: work, careers, hustle culture, productivity, entrepreneurship, money",
+    "The Mind: psychology, attention, dopamine, identity, consciousness, self-improvement",
+    "The Body: biohacking, longevity, fitness, nutrition, performance science, recovery",
+    "The Market: capitalism, consumerism, wealth, status, financial independence, incentives",
+    "The Human: relationships, loneliness, masculinity, sex, friendship, ageing, death, meaning, belonging",
+    "The Taboo: socially uncomfortable questions, drugs, sex, death, censorship, power, hypocrisy. Investigate, do not sensationalise",
+    "The Underground: internet subcultures, fringe communities, forgotten movements, weird history, counterculture",
+    "The State: institutions, bureaucracy, education, healthcare, regulation, government, power",
+    "The Renaissance: philosophy, sovereignty, independence, creation, alternative systems, escaping default life",
+    "Off the Map: genuinely strange subjects that do not need to fit anywhere else"
+  ],
+  "rules": [
+    "Never use an em dash or an en dash.",
+    "Never write the word \"AI\" in the title, description or narration. Say the machine, the models, algorithms or automation. (Tags are search phrases and are exempt.)",
+    "No filler. If a sentence can be cut without weakening the argument, cut it.",
+    "Specific beats general: name the real study, law, product, number or event."
+  ],
+  "core_test": "The viewer should finish thinking: I had not looked at it that way.",
+  "visual_style": "Noir editorial photography and ink-wash illustration. Near-black background, deep shadow, high contrast, fine film grain, almost monochrome with one restrained gold accent light or object. Moody, cinematic, slightly unsettling, symbolic rather than literal, with plenty of empty darkness. No bright or cartoonish colour, no neon, no glowing sci-fi robots.",
+  "target_words": 800,
+  "scenes": 8
 }
